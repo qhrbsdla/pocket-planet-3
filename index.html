@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101a35">
+<meta name="description" content="Build a tiny living universe, discover friendly creatures, and explore new planets in Pocket Planet.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Pocket Planet</title>
+<style>
+:root{
+  --bg:#101a35;--panel:rgba(24,38,72,.88);--panel2:#1b2c50;--text:#f4f7ff;
+  --muted:#aab9dc;--mint:#78efbd;--gold:#ffd477;--pink:#ff91bd;--blue:#82caff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;touch-action:pan-x pan-y}
+body{height:100vh;height:100dvh;display:flex;justify-content:center}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+#app{width:100%;max-width:520px;height:100vh;height:100dvh;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 15px env(safe-area-inset-bottom);
+  background:radial-gradient(ellipse at 50% 34%,#273d70 0%,#17264b 42%,#0c142b 100%)}
+.stars,.stars:before,.stars:after{position:absolute;inset:0;content:"";pointer-events:none;background-repeat:repeat;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff 95%,transparent),radial-gradient(1px 1px at 80px 110px,#b9d8ff 95%,transparent),radial-gradient(1.5px 1.5px at 150px 60px,#fff 95%,transparent);
+  background-size:190px 170px;opacity:.45;animation:twinkle 5s ease-in-out infinite alternate}
+.stars:before{transform:translate(45px,60px);opacity:.35;animation-delay:-2s}.stars:after{transform:translate(-35px,100px);opacity:.25;animation-delay:-3s}
+@keyframes twinkle{from{opacity:.18}to{opacity:.62}}
+header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:10px 2px 8px}
+.brand{font-weight:900;letter-spacing:1.4px;font-size:18px}.brand span{color:var(--mint)}
+.pill{background:#263b65;border:1px solid #48618f;border-radius:99px;padding:7px 11px;font-size:12px;color:#dbe8ff}
+.lang-select{max-width:105px;background:#263b65;color:#fff;border:1px solid #48618f;border-radius:10px;padding:7px 5px;font-size:11px}
+.resources{z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.resource{background:rgba(17,30,59,.82);border:1px solid rgba(151,184,239,.22);border-radius:14px;padding:9px 11px;display:flex;align-items:center;gap:8px;min-width:0}
+.resource .emoji{font-size:20px}.resource small{display:block;color:var(--muted);font-size:10px}.resource strong{font-size:16px;font-variant-numeric:tabular-nums}
+.stage{position:relative;z-index:1;flex:1 1 0;min-height:180px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.planet-wrap{position:relative;width:min(75vw,330px);height:min(75vw,330px);max-height:38vh;max-width:38vh;display:grid;place-items:center}
+.orbit{position:absolute;width:115%;height:35%;border:2px solid rgba(152,205,255,.3);border-radius:50%;transform:rotate(-19deg);box-shadow:0 0 16px rgba(113,183,255,.15)}
+.planet{position:relative;width:78%;height:78%;border-radius:50%;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transform-style:preserve-3d;
+  background:radial-gradient(circle at 30% 23%,#d4ffb0 0%,#8eea8b 13%,#46c98a 38%,#178c83 70%,#12536d 100%);
+  box-shadow:inset -22px -18px 32px rgba(3,32,57,.55),inset 12px 10px 24px rgba(255,255,255,.34),0 22px 45px rgba(0,0,0,.38),0 0 38px rgba(103,235,177,.2);
+  animation:spin 24s linear infinite;transition:filter .2s}
+.planet:before{content:"";position:absolute;inset:9% 13%;border-radius:50%;background:
+  radial-gradient(ellipse at 25% 35%,#67d77f 0 12%,transparent 13%),
+  radial-gradient(ellipse at 68% 25%,#3da96f 0 13%,transparent 14%),
+  radial-gradient(ellipse at 55% 68%,#82e18b 0 16%,transparent 17%),
+  radial-gradient(ellipse at 22% 75%,#279b77 0 12%,transparent 13%);
+  filter:blur(1px);opacity:.9}
+.planet:after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,rgba(255,255,255,.3),transparent 35%,rgba(0,0,0,.23) 82%);pointer-events:none}
+.planet-decor{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none;z-index:2}
+.planet-tree{position:absolute;font-size:clamp(17px,5vw,27px);filter:drop-shadow(0 2px 2px #164d3b);animation:treebob 2.4s ease-in-out infinite alternate}
+.planet-tree.t1{left:22%;top:36%}.planet-tree.t2{right:22%;top:23%;animation-delay:-.8s}.planet-tree.t3{right:29%;bottom:21%;animation-delay:-1.3s}
+.planet-lake{position:absolute;width:27%;height:15%;left:17%;bottom:25%;border-radius:50%;background:linear-gradient(145deg,#b4f5ff,#45bce5 65%,#247db8);box-shadow:inset 0 2px 5px #fff9,0 1px 5px #155b78;transform:rotate(-18deg)}
+.planet-village{position:absolute;right:8%;bottom:19%;font-size:clamp(20px,6vw,32px);filter:drop-shadow(0 3px 2px #154b3d);animation:villageglow 2.5s ease-in-out infinite alternate}
+.village-house{position:absolute;font-size:clamp(15px,4.5vw,24px);filter:drop-shadow(0 2px 2px #17453c);animation:housebob 2s ease-in-out infinite alternate}
+.village-house.h1{left:13%;bottom:22%}.village-house.h2{left:43%;top:17%;animation-delay:-.7s}.village-house.h3{right:12%;top:43%;animation-delay:-1.2s}
+.village-road{position:absolute;width:65%;height:13%;left:18%;bottom:12%;border-bottom:3px dashed #e9d59a;border-radius:50%;transform:rotate(-12deg);opacity:.9}
+.village-citizen{position:absolute;font-size:clamp(11px,3vw,16px);bottom:33%;left:26%;animation:citizenwalk 5s ease-in-out infinite alternate}
+.village-citizen.c2{left:65%;bottom:26%;animation-delay:-2.5s}
+@keyframes villageglow{from{filter:drop-shadow(0 2px 2px #17453c)}to{filter:drop-shadow(0 0 8px #ffe68b)}}
+@keyframes housebob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes citizenwalk{from{transform:translateX(-7px)}to{transform:translateX(12px)}}
+@keyframes treebob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.planet.evolved{box-shadow:inset -22px -18px 32px rgba(3,32,57,.5),inset 12px 10px 24px rgba(255,255,255,.34),0 22px 45px rgba(0,0,0,.38),0 0 48px rgba(103,235,177,.35)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.planet.punch{animation:spin 24s linear infinite,punch .22s ease}
+@keyframes punch{0%{scale:1}45%{scale:.91}100%{scale:1}}
+.moon{position:absolute;width:35px;height:35px;border-radius:50%;right:0;top:15%;background:radial-gradient(circle at 30% 25%,#fff,#c5d7ff 45%,#728abf 100%);box-shadow:0 5px 18px #0007}
+.planet-level{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#13264bdc;border:1px solid #6f9dba;border-radius:99px;padding:7px 14px;font-size:12px;font-weight:800}
+.float{position:absolute;z-index:5;font-weight:900;color:#aaffd7;text-shadow:0 2px 8px #001;font-size:22px;pointer-events:none;animation:floatup .85s ease-out forwards}
+@keyframes floatup{to{transform:translateY(-75px) scale(1.25);opacity:0}}
+.status{text-align:center;z-index:2;margin-top:-3px;color:#dce9ff;font-size:12px}
+.progress{height:7px;background:#26395f;border-radius:99px;overflow:hidden;margin:7px auto 0;max-width:260px}
+.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#70e8bb,#f9df8a);border-radius:99px;transition:width .3s}
+.tap{z-index:2;width:100%;padding:15px;border-radius:16px;font-weight:900;letter-spacing:.4px;
+  color:#15324a;background:linear-gradient(180deg,#a9ffd5,#5cdda9);box-shadow:0 5px 0 #258e78,0 10px 22px #0004;margin:10px 0 12px}
+.tap:active{transform:translateY(3px);box-shadow:0 2px 0 #258e78}
+.boost{z-index:2;background:linear-gradient(90deg,#514078,#314e80);border:1px solid #8b83c7;border-radius:13px;padding:11px;text-align:center;font-size:12px;font-weight:800;margin-bottom:10px}
+.tabs{z-index:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding-bottom:8px}
+.tab{background:#1a2b50;border:1px solid #3a527d;border-radius:13px;padding:9px 2px;font-size:9px;color:#d9e5ff;white-space:nowrap}
+.tab.active{background:#31517c;border-color:#8bc8e7;color:white}
+.content{z-index:2;flex:0 1 29dvh;min-height:170px;background:rgba(13,24,48,.94);border:1px solid #354d76;border-radius:17px;padding:12px;margin-bottom:8px;max-height:29dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.content[hidden]{display:none}
+.planet-card{display:flex;align-items:center;gap:9px;background:#1b2d51;border:1px solid #344d76;border-radius:12px;padding:10px;margin:8px 0}
+.planet-card .planet-icon{font-size:28px}
+.planet-card .planet-info{flex:1;min-width:0}
+.planet-card strong{display:block;font-size:12px}
+.planet-card small{font-size:10px;color:var(--muted)}
+.planet-card button{background:#6be0b0;color:#15334a;border-radius:9px;padding:8px;font-size:10px;font-weight:900}
+.planet-card button:disabled{background:#435473;color:#aab8d1}
+.mission-card{display:flex;align-items:center;gap:9px;background:#1b2d51;border:1px solid #344d76;border-radius:12px;padding:10px;margin:8px 0}
+.mission-card .mission-icon{font-size:23px;width:30px;text-align:center}
+.mission-card .mission-info{flex:1;min-width:0}
+.mission-card strong{font-size:12px;display:block}
+.mission-card small{font-size:10px;color:var(--muted)}
+.mission-progress{height:5px;background:#314568;border-radius:9px;margin-top:6px;overflow:hidden}
+.mission-progress i{height:100%;display:block;background:linear-gradient(90deg,#70e8bb,#f9df8a);width:0}
+.mission-claim{background:#6be0b0;color:#15334a;border-radius:9px;padding:8px 9px;font-size:10px;font-weight:900;min-width:64px}
+.mission-claim:disabled{background:#435473;color:#aab8d1}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-weight:900}
+.muted{color:var(--muted);font-size:11px}
+.item{display:flex;align-items:center;gap:9px;padding:9px;background:#1b2d51;border:1px solid #344d76;border-radius:12px;margin:7px 0}
+.item .icon{font-size:25px;width:32px;text-align:center}.item .details{flex:1;min-width:0}.item strong{font-size:12px}.item small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.buy{background:#6be0b0;color:#15334a;border-radius:10px;padding:9px 10px;font-size:11px;font-weight:900;min-width:76px}
+.buy:disabled{background:#435473;color:#aab8d1}
+.creature{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;background:#1b2d51;border:1px solid #344d76;border-radius:12px;padding:9px;margin:4px;width:calc(33.33% - 9px);min-width:78px}
+.creature .pet{font-size:29px}.creature small{font-size:10px;color:var(--muted);text-align:center}
+.creature.new{animation:petpop .55s cubic-bezier(.2,1.5,.5,1)}
+@keyframes petpop{0%{transform:scale(.55) rotate(-12deg);opacity:.2}100%{transform:scale(1) rotate(0);opacity:1}}
+.rarity{font-weight:900;letter-spacing:.4px}
+.discovery-card{font-size:52px;animation:petpop .65s cubic-bezier(.2,1.5,.5,1);margin:12px}
+footer{z-index:2;text-align:center;color:#8fa3c9;font-size:9px;padding:2px 0 7px}
+.overlay{position:absolute;z-index:10;inset:0;background:#050b19d9;display:flex;align-items:center;justify-content:center;padding:22px}
+.overlay[hidden]{display:none}
+.modal{width:100%;max-width:390px;background:linear-gradient(160deg,#263e69,#142342);border:1px solid #7798c9;border-radius:20px;padding:20px;text-align:center;box-shadow:0 20px 60px #0009}
+.modal h2{margin:4px 0 8px}.modal p{color:#c1d0eb;font-size:13px;line-height:1.5}
+.modal .big{font-size:42px;margin:6px}.modal button{margin-top:8px;width:100%;padding:12px;border-radius:12px;background:#8af0c1;color:#15334a;font-weight:900}
+.modal .secondary{background:#344d76;color:#fff}
+.toast{position:absolute;z-index:20;top:13%;left:50%;transform:translateX(-50%);background:#e8fff5;color:#173d36;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:900;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+.toast.show{opacity:1}
+@media(min-height:800px){.content{flex-basis:27dvh;max-height:27dvh}.stage{min-height:210px}}
+@media(max-height:760px){
+  header{padding-top:5px;padding-bottom:5px}
+  .planet-wrap{width:min(62vw,270px);height:min(62vw,270px);max-height:30dvh;max-width:30dvh}
+  .stage{min-height:145px}
+  .tap{padding:12px;margin:7px 0 9px}
+  .boost{padding:9px;margin-bottom:7px}
+  .tabs{padding-bottom:6px}
+  .content{flex-basis:25dvh;min-height:145px;max-height:25dvh;padding:10px}
+  footer{padding-bottom:4px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="stars"></div>
+  <header><div class="brand">🪐 POCKET <span>PLANET</span></div><div style="display:flex;gap:5px;align-items:center"><select id="languageSelect" class="lang-select" aria-label="Language"><option value="en">🇺🇸 EN</option><option value="ko">🇰🇷 한국어</option><option value="ja">🇯🇵 日本語</option><option value="zh">🇨🇳 中文</option></select><div class="pill" id="saveState">● AUTO SAVED</div></div></header>
+  <div class="resources">
+    <div class="resource"><span class="emoji">⚡</span><div><small>ENERGY</small><strong id="energy">0</strong></div></div>
+    <div class="resource"><span class="emoji">💎</span><div><small>CRYSTALS</small><strong id="crystals">0</strong></div></div>
+  </div>
+  <main class="stage" id="stage">
+    <div class="planet-wrap">
+      <div class="orbit"></div><div class="moon"></div>
+      <div class="planet" id="planet" role="button" aria-label="Tap planet to collect energy"><div class="planet-decor" id="planetDecor"></div></div>
+      <div class="planet-level" id="levelBadge">🌱 PLANET LEVEL 1</div>
+    </div>
+  </main>
+  <div class="status"><div id="production">⚡ +1 / SEC</div><div id="nextLevel">Next evolution: 100 energy</div><div class="progress"><i id="levelProgress"></i></div></div>
+  <button class="tap" id="tapButton">✨ TAP PLANET · +1 ENERGY</button>
+  <button class="boost" id="boostButton">▶ WATCH REWARD AD (TEST) · 2× BOOST</button>
+  <nav class="tabs">
+    <button class="tab active" data-tab="buildings">🏗️ BUILD</button>
+    <button class="tab" data-tab="creatures">👾 CREATURES</button>
+    <button class="tab" data-tab="shop">🛍️ SHOP</button>
+    <button class="tab" data-tab="stats">📊 STATS</button>
+    <button class="tab" data-tab="missions">🎯 MISSIONS</button>
+    <button class="tab" data-tab="universe">🌌 WORLDS</button>
+  </nav>
+  <section class="content" id="panel-buildings">
+    <div class="section-title"><span>Planet Buildings</span><span class="muted">Increase production</span></div>
+    <div id="buildingList"></div>
+  </section>
+  <section class="content" id="panel-creatures" hidden>
+    <div class="section-title"><span>Creature Discovery</span><span class="muted" id="creatureCount">0 / 6</span></div>
+    <p class="muted">Discover friendly space creatures. Each one boosts your planet!</p>
+    <button class="buy" id="discoverButton" style="width:100%;padding:12px">✨ DISCOVER CREATURE · 60 ENERGY</button>
+    <div id="creatureList" style="display:flex;flex-wrap:wrap;margin-top:8px"></div>
+  </section>
+  <section class="content" id="panel-shop" hidden>
+    <div class="section-title"><span>Cosmic Shop</span><span class="muted">Demo purchases only</span></div>
+    <div class="item"><span class="icon">🚫</span><div class="details"><strong>Remove Ads (Mock)</strong><small>Test interface only. No payment is taken.</small></div><button class="buy" id="removeAds">TRY FREE</button></div>
+    <div class="item"><span class="icon">🌌</span><div class="details"><strong>Galaxy Skin</strong><small>Change your planet glow · 120 crystals</small></div><button class="buy" id="skinButton">UNLOCK</button></div>
+    <div class="item"><span class="icon">🌈</span><div class="details"><strong>Rainbow Skin</strong><small>A colorful planet style · 250 crystals</small></div><button class="buy" id="rainbowButton">UNLOCK</button></div>
+    <p class="muted">All shop actions are simulated. Real ads and payments are not connected.</p>
+  </section>
+  <section class="content" id="panel-missions" hidden>
+    <div class="section-title"><span>Daily Missions</span><span class="muted" id="missionDate">TODAY</span></div>
+    <p class="muted">Complete small goals and collect crystals. Missions refresh every day.</p>
+    <div class="item"><span class="icon">🎁</span><div class="details"><strong>Daily Login Streak</strong><small id="loginSummary">Log in every day for bonus crystals.</small></div><button class="buy" id="loginClaim">CLAIM</button></div>
+    <div id="missionList"></div>
+    <div class="item"><span class="icon">💎</span><div class="details"><strong>Daily bonus</strong><small id="missionSummary">Complete all missions for a bonus!</small></div></div>
+    <div class="item"><span class="icon">🏆</span><div class="details"><strong>Explorer achievement</strong><small>Unlock all 4 worlds to become a Cosmic Pioneer.</small></div></div>
+  </section>
+  <section class="content" id="panel-universe" hidden>
+    <div class="section-title"><span>Explore the Universe</span><span class="muted" id="worldCount">1 / 4 worlds</span></div>
+    <p class="muted">Unlock new worlds with crystals. Your buildings and creatures support every world.</p>
+    <div id="worldList"></div>
+  </section>
+  <section class="content" id="panel-stats" hidden>
+    <div class="section-title"><span>Planet Statistics</span><span class="muted">Your journey</span></div>
+    <div class="item"><span class="icon">👆</span><div class="details"><strong>Total taps</strong><small id="statTaps">0</small></div></div>
+    <div class="item"><span class="icon">⚡</span><div class="details"><strong>Total energy earned</strong><small id="statEarned">0</small></div></div>
+    <div class="item"><span class="icon">🏗️</span><div class="details"><strong>Buildings owned</strong><small id="statBuildings">0</small></div></div>
+    <div class="item"><span class="icon">🛡️</span><div class="details"><strong>Save backup</strong><small>Stored on this device/browser</small></div></div>
+    <div class="section-title" style="margin-top:12px"><span>🏆 Achievements</span><span class="muted" id="achievementCount">0 / 4</span></div><div id="achievementList"></div>
+    <button class="buy" id="exportSave" style="width:100%;padding:12px">EXPORT SAVE BACKUP</button>
+    <button class="buy" id="importSaveButton" style="width:100%;padding:12px;margin-top:7px;background:#82caff;color:#15334a">IMPORT SAVE BACKUP</button><input id="importSaveFile" type="file" accept="application/json,.json" hidden>
+    <button class="buy" id="resetButton" style="width:100%;padding:12px;margin-top:8px;background:#f28ca8">RESET GAME DATA</button>
+  </section>
+  <footer>POCKET PLANET · VERSION 2.1 · Your tiny universe awaits</footer>
+  <div class="toast" id="toast"></div>
+  <div class="overlay" id="offlineModal" hidden>
+    <div class="modal"><div class="big">🌙</div><h2>Welcome back, Explorer!</h2><p>Your planet kept producing energy while you were away.</p><h2 id="offlineAmount" style="color:#9ff5ca">+0 ENERGY</h2><p id="offlineTime">Your planet missed you.</p><button id="collectOffline">COLLECT REWARD</button></div>
+  </div>
+  <div class="overlay" id="creatureModal" hidden>
+    <div class="modal"><div class="big">🎉</div><h2>New Creature Found!</h2><div class="discovery-card" id="foundCreature">🐣</div><h2 id="foundName" style="color:#9ff5ca">Puff</h2><p id="foundDetails">A new friend joined your planet!</p><button id="creatureContinue">ADD TO PLANET</button></div>
+  </div>
+  <div class="overlay" id="infoModal" hidden>
+    <div class="modal"><div class="big" id="infoEmoji">✨</div><h2 id="infoTitle">Great!</h2><p id="infoText">Your planet is growing.</p><button id="infoClose">CONTINUE</button></div>
+  </div>
+</div>
+<script>
+(() => {
+"use strict";
+const SAVE_KEY="pocketPlanetMVP_v1";
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.floor(n).toLocaleString("en-US");
+const dateKey=(d=new Date())=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`;};
+const buildings=[
+ {id:"solar",name:"Solar Station",icon:"☀️",desc:"Collect sunlight for your world.",base:20,rate:0.8},
+ {id:"mine",name:"Crystal Mine",icon:"⛏️",desc:"Dig energy-rich cosmic crystals.",base:75,rate:3.2},
+ {id:"lab",name:"Life Lab",icon:"🧪",desc:"Boost the whole planet's energy.",base:220,rate:10}
+];
+const dailyMissions=[
+ {id:"taps",icon:"👆",name:"Planet Explorer",desc:"Tap your planet 30 times",goal:30,reward:15,field:"taps"},
+ {id:"builds",icon:"🏗️",name:"World Builder",desc:"Buy 1 building upgrade",goal:1,reward:20,field:"builds"},
+ {id:"discoveries",icon:"👾",name:"New Friend",desc:"Discover 1 creature",goal:1,reward:25,field:"discoveries"}
+];
+const creatures=[
+ {id:"puff",name:"Puff",emoji:"🐣",bonus:.05,rarity:"Common"},
+ {id:"momo",name:"Momo",emoji:"🐸",bonus:.08,rarity:"Common"},
+ {id:"lumi",name:"Lumi",emoji:"🦊",bonus:.12,rarity:"Rare"},
+ {id:"bloop",name:"Bloop",emoji:"🐙",bonus:.15,rarity:"Rare"},
+ {id:"nova",name:"Nova",emoji:"🐲",bonus:.22,rarity:"Epic"},
+ {id:"orbit",name:"Orbit",emoji:"🦄",bonus:.3,rarity:"Legendary"}
+];
+const worlds=[
+ {id:"verdant",name:"Verdant Home",emoji:"🌍",cost:0,bonus:1,desc:"Your first living world"},
+ {id:"tide",name:"Tidepool",emoji:"🌊",cost:250,bonus:1.15,desc:"A world of oceans and blue forests"},
+ {id:"ember",name:"Ember Dune",emoji:"🔥",cost:700,bonus:1.3,desc:"A warm volcanic frontier"},
+ {id:"crystal",name:"Crystal Haven",emoji:"💎",cost:1600,bonus:1.5,desc:"A rare shimmering planet"}
+];
+const achievements=[
+ {id:"tap100",icon:"👆",name:"Dedicated Explorer",desc:"Tap the planet 100 times",goal:s=>s.taps>=100,reward:30},
+ {id:"level10",icon:"🌱",name:"Growing World",desc:"Reach planet level 10",goal:s=>s.level>=10,reward:50},
+ {id:"pet3",icon:"👾",name:"Creature Keeper",desc:"Discover 3 creatures",goal:s=>s.creatures.length>=3,reward:60},
+ {id:"world4",icon:"🌌",name:"Cosmic Pioneer",desc:"Unlock all 4 worlds",goal:s=>s.worlds.length>=4,reward:100}
+];
+const fresh=()=>({energy:0,crystals:0,level:1,taps:0,totalEarned:0,buildings:{solar:0,mine:0,lab:0},creatures:[],boostUntil:0,skin:"default",removeAds:false,lastSaved:Date.now(),
+ daily:{date:dateKey(),taps:0,builds:0,discoveries:0,claimed:[]},
+ worlds:["verdant"],activeWorld:"verdant",weekly:{week:"",claimed:[]},login:{lastDate:"",streak:0,claimedDate:""},achievements:[]});
+let state=fresh(),offlinePending=0,saveTick=0;
+function production(){
+ let base=1+buildings.reduce((s,b)=>s+state.buildings[b.id]*b.rate,0);
+ let petBonus=state.creatures.reduce((s,id)=>s+(creatures.find(c=>c.id===id)?.bonus||0),0);
+ const world=worlds.find(w=>w.id===state.activeWorld)||worlds[0];
+ return base*(1+petBonus)*(world.bonus||1)*(Date.now()<state.boostUntil?2:1);
+}
+function save(){
+ state.lastSaved=Date.now();
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));localStorage.setItem(SAVE_KEY+"_backup",JSON.stringify(state));$("saveState").textContent="● AUTO SAVED";}
+ catch(e){$("saveState").textContent="⚠ SAVE FULL";}
+}
+function load(){
+ try{
+  const raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem(SAVE_KEY+"_backup");
+  if(raw){const data=JSON.parse(raw);state={...fresh(),...data,buildings:{...fresh().buildings,...(data.buildings||{})},creatures:Array.isArray(data.creatures)?data.creatures:[],
+   daily:{...fresh().daily,...(data.daily||{}),claimed:Array.isArray(data.daily?.claimed)?data.daily.claimed:[]},
+   worlds:Array.isArray(data.worlds)&&data.worlds.length?data.worlds:["verdant"],activeWorld:data.activeWorld||"verdant",weekly:{...fresh().weekly,...(data.weekly||{}),claimed:Array.isArray(data.weekly?.claimed)?data.weekly.claimed:[]},login:{...fresh().login,...(data.login||{})},achievements:Array.isArray(data.achievements)?data.achievements:[],language:["en","ko","ja","zh"].includes(data.language)?data.language:"en"};}
+ }catch(e){state=fresh();}
+ const away=Math.max(0,Math.min(8*3600,(Date.now()-(state.lastSaved||Date.now()))/1000));
+ offlinePending=Math.floor(away*production());
+ if(offlinePending>0){$("offlineAmount").textContent="+"+fmt(offlinePending)+" ENERGY";$("offlineTime").textContent="Away for "+formatTime(away)+". Collect up to 8 hours of progress.";$("offlineModal").hidden=false;}
+ state.lastSaved=Date.now();
+}
+function formatTime(s){s=Math.floor(s);let h=Math.floor(s/3600),m=Math.floor((s%3600)/60);return h?`${h}h ${m}m`:`${m} minutes`;}
+function levelNeed(l){return Math.floor(100*Math.pow(1.85,l-1));}
+function levelFromEnergy(){
+ let gained=0;
+ while(state.level<50 && state.totalEarned>=levelNeed(state.level)){
+  state.level++;
+  state.crystals+=10;
+  gained++;
+ }
+ if(gained>0)notify("PLANET EVOLVED! +"+(gained*10)+" CRYSTALS");
+}
+function notify(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(notify.timer);notify.timer=setTimeout(()=>t.classList.remove("show"),1500);}
+function updatePlanet(){
+ const p=$("planet");
+ const palettes=[
+  ["#d4ffb0","#8eea8b","#46c98a","#178c83","#12536d"],
+  ["#d4f5ff","#8bdcff","#55b8d9","#347fba","#254d8d"],
+  ["#fff0b0","#ffc56e","#ef8c55","#b64c61","#65385f"],
+  ["#f2d9ff","#d6a7ff","#a87de4","#6856b9","#393b82"]
+ ];
+ const ix=state.skin==="galaxy"?1:state.skin==="rainbow"?2:0;
+ const c=palettes[ix];p.style.background=`radial-gradient(circle at 30% 23%,${c[0]} 0%,${c[1]} 13%,${c[2]} 38%,${c[3]} 70%,${c[4]} 100%)`;
+ if(state.level>=10)p.style.filter="saturate(1.25) brightness(1.08)";else p.style.filter="";
+ p.classList.toggle("evolved",state.level>=5);
+ const decor=$("planetDecor");
+ if(decor){
+  let art="";
+  if(state.level>=5)art+='<span class="planet-tree t1">🌳</span><span class="planet-tree t2">🌲</span><span class="planet-tree t3">🌴</span>';
+  if(state.level>=10)art+='<span class="planet-lake"></span>';
+  if(state.level>=20)art+='<span class="village-road"></span><span class="village-house h1">🏠</span><span class="village-house h2">🏡</span><span class="village-house h3">🏠</span><span class="planet-village">🏘️</span><span class="village-citizen">🚶</span><span class="village-citizen c2">🧑‍🌾</span>';
+  decor.innerHTML=art;
+ }
+ const currentWorld=worlds.find(w=>w.id===state.activeWorld)||worlds[0];
+ $("levelBadge").textContent=currentWorld.emoji+" "+currentWorld.name+" · "+(state.level>=20?"🏙️ CIVILIZATION":state.level>=10?"💧 LIVING WORLD":state.level>=5?"🌳 GREEN PLANET":"🌱 NEW WORLD")+" · LV."+state.level;
+ const need=levelNeed(state.level),prev=state.level===1?0:levelNeed(state.level-1);
+ $("nextLevel").textContent=state.level>=50?"✨ MAX EVOLUTION REACHED":`Next evolution: ${fmt(need-state.totalEarned)} energy`;
+ $("levelProgress").style.width=Math.max(0,Math.min(100,((state.totalEarned-prev)/(need-prev))*100))+"%";
+}
+function renderBuildings(){
+ const t=translations[state.language||"en"]||translations.en;$("buildingList").innerHTML="";
+ buildings.forEach(b=>{
+  const count=state.buildings[b.id],cost=Math.floor(b.base*Math.pow(1.55,count));
+  const row=document.createElement("div");row.className="item";
+  row.innerHTML=`<span class="icon">${b.icon}</span><div class="details"><strong>${t.buildingNames[buildings.indexOf(b)]} · Lv.${count}</strong><small>${t.buildingDescs[buildings.indexOf(b)]} +${b.rate}/sec · Cost ${fmt(cost)} ⚡</small></div>`;
+  const btn=document.createElement("button");btn.className="buy";btn.textContent="BUY";btn.disabled=state.energy<cost;
+  btn.addEventListener("click",()=>{if(state.energy<cost)return;state.energy-=cost;state.buildings[b.id]++;state.daily.builds++;notify(b.name+" upgraded!");render();save();});
+  row.appendChild(btn);$("buildingList").appendChild(row);
+ });
+}
+function renderCreatures(){
+ const t=translations[state.language||"en"]||translations.en;$("creatureList").innerHTML="";
+ creatures.forEach(c=>{
+  const owned=state.creatures.includes(c.id),el=document.createElement("div");el.className="creature";
+  el.innerHTML=`<span class="pet">${owned?c.emoji:"❔"}</span><strong>${owned?t.creatureNames[creatures.indexOf(c)]:"Unknown"}</strong><small class="rarity">${owned?c.rarity+" · +"+Math.round(c.bonus*100)+"%":"Not discovered"}</small>`;
+  $("creatureList").appendChild(el);
+ });
+ $("creatureCount").textContent=state.creatures.length+" / "+creatures.length;
+ $("discoverButton").disabled=state.energy<60||state.creatures.length===creatures.length;
+ $("discoverButton").textContent=state.creatures.length===creatures.length?"ALL CREATURES FOUND":"✨ DISCOVER CREATURE · 60 ENERGY";
+}
+function refreshDaily(){
+ const today=dateKey();
+ if(!state.daily||state.daily.date!==today){
+  state.daily={date:today,taps:0,builds:0,discoveries:0,claimed:[]};
+  save();
+ }
+}
+function renderMissions(){
+ const t=translations[state.language||"en"]||translations.en;refreshDaily();
+ $("missionDate").textContent=state.daily.date;
+ $("missionList").innerHTML="";
+ dailyMissions.forEach(m=>{
+  const progress=Math.min(m.goal,state.daily[m.field]||0);
+  const done=progress>=m.goal,claimed=state.daily.claimed.includes(m.id);
+  const card=document.createElement("div");card.className="mission-card";
+  const info=document.createElement("div");info.className="mission-info";
+  info.innerHTML=`<strong>${t.missionNames[dailyMissions.indexOf(m)]}</strong><small>${t.missionDescs[dailyMissions.indexOf(m)]} · ${progress}/${m.goal} · 💎 ${m.reward}</small><div class="mission-progress"><i style="width:${progress/m.goal*100}%"></i></div>`;
+  const btn=document.createElement("button");btn.className="mission-claim";
+  btn.textContent=claimed?"CLAIMED":done?"CLAIM":"IN PROGRESS";
+  btn.disabled=!done||claimed;
+  btn.addEventListener("click",()=>{
+   if(!done||claimed)return;
+   state.crystals+=m.reward;state.daily.claimed.push(m.id);
+   notify("MISSION COMPLETE · +"+m.reward+" CRYSTALS");
+   render();save();
+  });
+  const ico=document.createElement("span");ico.className="mission-icon";ico.textContent=m.icon;
+  card.append(ico,info,btn);$("missionList").appendChild(card);
+ });
+ const all=dailyMissions.every(m=>state.daily.claimed.includes(m.id));
+ $("missionSummary").textContent=all?"All daily missions complete! Come back tomorrow.":"Claim all 3 missions to earn 60 crystals.";
+}
+function renderWorlds(){
+ const t=translations[state.language||"en"]||translations.en;const list=$("worldList");list.innerHTML="";
+ $("worldCount").textContent=state.worlds.length+" / "+worlds.length+" worlds";
+ worlds.forEach(w=>{
+  const owned=state.worlds.includes(w.id),active=state.activeWorld===w.id;
+  const row=document.createElement("div");row.className="planet-card";
+  const icon=document.createElement("span");icon.className="planet-icon";icon.textContent=w.emoji;
+  const info=document.createElement("div");info.className="planet-info";
+  info.innerHTML=`<strong>${t.worldNames[worlds.indexOf(w)]} ${active?"· ACTIVE":""}</strong><small>${w.desc} · ${w.bonus.toFixed(2)}× production</small>`;
+  const btn=document.createElement("button");
+  btn.textContent=active?"ACTIVE":owned?"VISIT":"UNLOCK · 💎 "+w.cost;
+  btn.disabled=active||(!owned&&state.crystals<w.cost);
+  btn.addEventListener("click",()=>{
+   if(owned){state.activeWorld=w.id;notify("Visiting "+w.name);}
+   else if(state.crystals>=w.cost){state.crystals-=w.cost;state.worlds.push(w.id);state.activeWorld=w.id;notify(w.name+" unlocked!");}
+   render();save();
+  });
+  row.append(icon,info,btn);list.appendChild(row);
+ });
+}
+function prepareLogin(){
+ const today=dateKey(),yesterday=dateKey(new Date(Date.now()-86400000));
+ if(!state.login)state.login={lastDate:"",streak:0,claimedDate:""};
+ if(state.login.lastDate!==today){state.login.streak=state.login.lastDate===yesterday?Math.min(7,(state.login.streak||0)+1):1;state.login.lastDate=today;save();}
+}
+function claimLogin(){
+ prepareLogin();const today=dateKey();if(state.login.claimedDate===today)return;
+ const reward=20+Math.min(6,Math.max(0,state.login.streak-1))*5;
+ state.crystals+=reward;state.login.claimedDate=today;notify("DAILY LOGIN · +"+reward+" CRYSTALS");render();save();
+}
+function renderLogin(){
+ prepareLogin();const reward=20+Math.min(6,Math.max(0,state.login.streak-1))*5,claimed=state.login.claimedDate===dateKey(),t=translations[state.language||"en"]||translations.en;
+ $("loginSummary").textContent=t.loginSummary+" "+state.login.streak+t.streakSuffix+reward+t.crystalsSuffix;
+ $("loginClaim").textContent=claimed?t.claimed:t.claim;$("loginClaim").disabled=claimed;
+}
+function renderAchievements(){
+ const list=$("achievementList");if(!list)return;list.innerHTML="";let count=0;
+ achievements.forEach(a=>{const done=a.goal(state),got=state.achievements.includes(a.id);if(got)count++;
+  const row=document.createElement("div");row.className="mission-card";
+  const ico=document.createElement("span");ico.className="mission-icon";ico.textContent=a.icon;
+  const info=document.createElement("div");info.className="mission-info";info.innerHTML=`<strong>${a.name}</strong><small>${a.desc} · 💎 ${a.reward}</small>`;
+  const btn=document.createElement("button");btn.className="mission-claim";btn.textContent=got?"CLAIMED":done?"CLAIM":"LOCKED";btn.disabled=!done||got;
+  btn.addEventListener("click",()=>{if(!done||got)return;state.achievements.push(a.id);state.crystals+=a.reward;notify("ACHIEVEMENT · +"+a.reward+" CRYSTALS");render();save();});
+  row.append(ico,info,btn);list.appendChild(row);
+ });
+ $("achievementCount").textContent=count+" / "+achievements.length;
+}
+function render(){
+ refreshDaily();
+ $("energy").textContent=fmt(state.energy);$("crystals").textContent=fmt(state.crystals);
+ $("production").textContent="⚡ +"+production().toFixed(1)+" / SEC";
+ $("statTaps").textContent=fmt(state.taps);$("statEarned").textContent=fmt(state.totalEarned);$("statBuildings").textContent=fmt(Object.values(state.buildings).reduce((a,b)=>a+b,0));
+ updatePlanet();renderBuildings();renderCreatures();renderMissions();renderWorlds();renderLogin();renderAchievements();
+ $("skinButton").textContent=state.skin==="galaxy"?"OWNED":"UNLOCK";
+ $("rainbowButton").textContent=state.skin==="rainbow"?"OWNED":"UNLOCK";
+ $("removeAds").textContent=state.removeAds?"DEMO ACTIVE":"TRY FREE";
+}
+function earn(amount){state.energy+=amount;state.totalEarned+=amount;levelFromEnergy();}
+function tapPlanet(event){
+ earn(1);state.taps++;state.daily.taps++;
+ const p=$("planet");p.classList.remove("punch");void p.offsetWidth;p.classList.add("punch");
+ const rect=$("stage").getBoundingClientRect(),x=event?.clientX??(rect.left+rect.width/2),y=event?.clientY??(rect.top+rect.height/2);
+ const f=document.createElement("div");f.className="float";f.textContent="+1 ⚡";f.style.left=(x-rect.left-12)+"px";f.style.top=(y-rect.top-12)+"px";$("stage").appendChild(f);setTimeout(()=>f.remove(),900);
+ render();
+}
+$("planet").addEventListener("pointerdown",e=>{e.preventDefault();tapPlanet(e);});
+$("tapButton").addEventListener("click",()=>tapPlanet());
+$("boostButton").addEventListener("click",()=>{
+ state.boostUntil=Date.now()+5*60*1000;
+ notify("TEST BOOST ACTIVE · 2× PRODUCTION FOR 5 MIN");
+ render();save();
+});
+let pendingCreature=null;
+$("discoverButton").addEventListener("click",()=>{
+ const undiscovered=creatures.filter(c=>!state.creatures.includes(c.id));
+ if(state.energy<60||!undiscovered.length)return;
+ state.energy-=60;
+ const pick=undiscovered[Math.floor(Math.random()*undiscovered.length)];
+ state.creatures.push(pick.id);state.daily.discoveries++;pendingCreature=pick;
+ $("foundCreature").textContent=pick.emoji;
+ $("foundName").textContent=pick.name;
+ $("foundDetails").textContent=pick.rarity+" friend · Production bonus +"+Math.round(pick.bonus*100)+"%. Your planet is stronger!";
+ $("creatureModal").hidden=false;
+ render();save();
+});
+$("creatureContinue").addEventListener("click",()=>{
+ $("creatureModal").hidden=true;pendingCreature=null;notify("Your new friend joined the planet!");
+});
+$("removeAds").addEventListener("click",()=>{state.removeAds=true;notify("DEMO ONLY: ads removal preview enabled");render();save();});
+function buySkin(skin,cost){
+ if(state.skin===skin){notify("Skin already equipped!");return;}
+ if(state.crystals<cost){notify("Not enough crystals yet!");return;}
+ state.crystals-=cost;state.skin=skin;render();save();notify("New skin equipped!");
+}
+$("skinButton").addEventListener("click",()=>buySkin("galaxy",120));
+$("rainbowButton").addEventListener("click",()=>buySkin("rainbow",250));
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===btn));
+ ["buildings","creatures","shop","stats","missions","universe"].forEach(id=>$("panel-"+id).hidden=id!==btn.dataset.tab);
+}));
+$("loginClaim").addEventListener("click",claimLogin);
+$("collectOffline").addEventListener("click",()=>{$("offlineModal").hidden=true;earn(offlinePending);notify("Offline energy collected!");offlinePending=0;render();save();});
+$("infoClose").addEventListener("click",()=>$("infoModal").hidden=true);
+$("exportSave").addEventListener("click",()=>{
+ const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="pocket-planet-save.json";a.click();URL.revokeObjectURL(url);notify("Save backup exported!");
+});
+$("importSaveButton").addEventListener("click",()=>$("importSaveFile").click());
+$("importSaveFile").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(!data||typeof data!=="object"||!data.buildings||!Number.isFinite(Number(data.energy)))throw new Error("Invalid save file");
+  const base=fresh();state={...base,...data,buildings:{...base.buildings,...(data.buildings||{})},creatures:Array.isArray(data.creatures)?data.creatures:[],daily:{...base.daily,...(data.daily||{}),claimed:Array.isArray(data.daily?.claimed)?data.daily.claimed:[]},worlds:Array.isArray(data.worlds)&&data.worlds.length?data.worlds:["verdant"],login:{...base.login,...(data.login||{})},achievements:Array.isArray(data.achievements)?data.achievements:[],language:["en","ko","ja","zh"].includes(data.language)?data.language:"en"};
+  if(!worlds.some(w=>w.id===state.activeWorld))state.activeWorld="verdant";
+  save();render();applyLanguage();notify("SAVE BACKUP IMPORTED!");
+ }catch(err){alert("Could not import this save file. Please select a Pocket Planet backup.");}
+ e.target.value="";
+});
+$("resetButton").addEventListener("click",()=>{
+ if(confirm("Reset all Pocket Planet progress on this browser? This cannot be undone.")){
+  state=fresh();localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_KEY+"_backup");render();save();notify("Planet restarted!");
+ }
+});
+let lastTick=Date.now();
+function loop(){
+ const now=Date.now(),delta=Math.min(5,(now-lastTick)/1000);lastTick=now;
+ const amount=production()*delta;earn(amount);
+ saveTick+=delta;
+ if(saveTick>=10){saveTick=0;save();}
+ render();
+ requestAnimationFrame(loop);
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else{lastTick=Date.now();}});
+window.addEventListener("pagehide",save);
+let lastTouchEnd=0;
+document.addEventListener("touchend",e=>{const now=Date.now();if(now-lastTouchEnd<=300)e.preventDefault();lastTouchEnd=now;},{passive:false});
+document.addEventListener("contextmenu",e=>e.preventDefault());
+const translations={
+ en:{energy:"ENERGY",crystals:"CRYSTALS",tap:"✨ TAP PLANET · +1 ENERGY",boost:"▶ WATCH REWARD AD (TEST) · 2× BOOST",build:"🏗️ BUILD",creatures:"👾 CREATURES",shop:"🛍️ SHOP",stats:"📊 STATS",missions:"🎯 MISSIONS",worlds:"🌌 WORLDS",buildTitle:"Planet Buildings",buildSub:"Increase production",creatureTitle:"Creature Discovery",shopTitle:"Cosmic Shop",missionTitle:"Daily Missions",worldTitle:"Explore the Universe",statsTitle:"Planet Statistics",loginTitle:"Daily Login Streak",claim:"CLAIM",claimed:"CLAIMED",export:"EXPORT SAVE BACKUP",importSave:"IMPORT SAVE BACKUP",reset:"RESET GAME DATA",loginSummary:"Day",streakSuffix:" streak · Today: ",crystalsSuffix:" crystals",buildingNames:["Solar Station","Crystal Mine","Life Lab"],buildingDescs:["Collect sunlight for your world.","Dig energy-rich cosmic crystals.","Boost the whole planet's energy."],creatureNames:["Puff","Momo","Lumi","Bloop","Nova","Orbit"],worldNames:["Verdant Home","Tidepool","Ember Dune","Crystal Haven"],missionNames:["Planet Explorer","World Builder","New Friend"],missionDescs:["Tap your planet 30 times","Buy 1 building upgrade","Discover 1 creature"]},
+ ko:{energy:"에너지",crystals:"크리스털",tap:"✨ 행성 터치 · +1 에너지",boost:"▶ 보상 광고 테스트 · 생산량 2배",build:"🏗️ 건설",creatures:"👾 생명체",shop:"🛍️ 상점",stats:"📊 통계",missions:"🎯 미션",worlds:"🌌 행성",buildTitle:"행성 건물",buildSub:"생산량 증가",creatureTitle:"생명체 발견",shopTitle:"우주 상점",missionTitle:"일일 미션",worldTitle:"우주 탐험",statsTitle:"행성 통계",loginTitle:"일일 출석 보상",claim:"받기",claimed:"완료",export:"저장 백업 내보내기",importSave:"저장 백업 불러오기",reset:"게임 데이터 초기화",loginSummary:"연속 출석",streakSuffix:"일째 · 오늘 보상: ",crystalsSuffix:" 크리스털",buildingNames:["태양광 발전소","크리스털 광산","생명 연구소"],buildingDescs:["행성에 햇빛 에너지를 공급합니다.","우주 크리스털을 채굴합니다.","행성 전체의 에너지 생산을 높입니다."],creatureNames:["퍼프","모모","루미","블룹","노바","오빗"],worldNames:["초록빛 고향","타이드풀","엠버 사막","크리스털 헤이븐"],missionNames:["행성 탐험가","세계 건설자","새로운 친구"],missionDescs:["행성을 30회 터치하세요","건물 업그레이드 1회 구매","생명체 1마리 발견"]},
+ ja:{energy:"エネルギー",crystals:"クリスタル",tap:"✨ 惑星をタップ · +1",boost:"▶ 広告テスト · 生産量2倍",build:"🏗️ 建設",creatures:"👾 生物",shop:"🛍️ ショップ",stats:"📊 統計",missions:"🎯 ミッション",worlds:"🌌 惑星",buildTitle:"惑星の建物",buildSub:"生産量アップ",creatureTitle:"生物発見",shopTitle:"宇宙ショップ",missionTitle:"デイリーミッション",worldTitle:"宇宙を探索",statsTitle:"惑星データ",loginTitle:"デイリーログイン",claim:"受け取る",claimed:"受取済み",export:"セーブデータを出力",importSave:"セーブデータを読み込む",reset:"ゲームデータをリセット",loginSummary:"連続ログイン",streakSuffix:"日目 · 今日の報酬: ",crystalsSuffix:" クリスタル",buildingNames:["ソーラーステーション","クリスタル鉱山","ライフラボ"],buildingDescs:["世界に太陽光を集めます。","宇宙クリスタルを採掘します。","惑星全体の生産力を高めます。"],creatureNames:["パフ","モモ","ルミ","ブループ","ノヴァ","オービット"],worldNames:["緑の故郷","タイドプール","エンバーデューン","クリスタルヘイブン"],missionNames:["惑星探検家","世界の建築家","新しい友達"],missionDescs:["惑星を30回タップ","建物を1回アップグレード","生物を1体発見"]},
+ zh:{energy:"能量",crystals:"水晶",tap:"✨ 点击星球 · +1能量",boost:"▶ 广告测试 · 产量翻倍",build:"🏗️ 建造",creatures:"👾 生物",shop:"🛍️ 商店",stats:"📊 统计",missions:"🎯 任务",worlds:"🌌 星球",buildTitle:"星球建筑",buildSub:"提高产量",creatureTitle:"发现生物",shopTitle:"宇宙商店",missionTitle:"每日任务",worldTitle:"探索宇宙",statsTitle:"星球统计",loginTitle:"每日签到",claim:"领取",claimed:"已领取",export:"导出存档",importSave:"导入存档",reset:"重置游戏数据",loginSummary:"连续签到",streakSuffix:"天 · 今日奖励：",crystalsSuffix:" 水晶",buildingNames:["太阳能站","水晶矿场","生命实验室"],buildingDescs:["为星球收集阳光。","开采宇宙水晶。","提升整个星球的能量产量。"],creatureNames:["泡泡","萌萌","露米","布洛普","新星","奥比特"],worldNames:["翠绿家园","潮汐池","余烬沙丘","水晶港湾"],missionNames:["星球探索者","世界建造者","新朋友"],missionDescs:["点击星球30次","购买1次建筑升级","发现1个生物"]}
+};
+function applyLanguage(){
+ const t=translations[state.language||"en"]||translations.en;$("languageSelect").value=state.language||"en";
+ $("energy").parentElement.querySelector("small").textContent=t.energy;$("crystals").parentElement.querySelector("small").textContent=t.crystals;
+ $("tapButton").textContent=t.tap;$("boostButton").textContent=t.boost;
+ const tabs={buildings:t.build,creatures:t.creatures,shop:t.shop,stats:t.stats,missions:t.missions,universe:t.worlds};
+ document.querySelectorAll(".tab").forEach(b=>b.textContent=tabs[b.dataset.tab]);
+ const titles={"panel-buildings":t.buildTitle,"panel-creatures":t.creatureTitle,"panel-shop":t.shopTitle,"panel-missions":t.missionTitle,"panel-universe":t.worldTitle,"panel-stats":t.statsTitle};
+ Object.keys(titles).forEach(id=>{const el=$(id)?.querySelector(".section-title span:first-child");if(el)el.textContent=titles[id];});
+ $("exportSave").textContent=t.export;$("importSaveButton").textContent=t.importSave;$("resetButton").textContent=t.reset;
+ $("loginClaim").textContent=state.login?.claimedDate===dateKey()?t.claimed:t.claim;
+}
+$("languageSelect").addEventListener("change",e=>{state.language=e.target.value;render();applyLanguage();save();});
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+ navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("PWA offline setup unavailable",err));
+}
+load();prepareLogin();render();applyLanguage();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
